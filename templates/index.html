@@ -1,0 +1,41 @@
+{% extends 'base_public.html' %}{% block title %}Registrar trámite{% endblock %}
+{% block body %}
+<section class="intro"><h1>Haz tu trámite sin hacer cola</h1>
+<p>Sube tus documentos y te avisamos al instante si falta alguno. Después te escribimos cada vez que tu trámite avance.</p></section>
+<div class="split">
+<div>
+<div class="panel">
+<ol class="steps" aria-label="Pasos del registro"><li class="is-current"><span>Tus datos</span></li><li><span>Trámite y documentos</span></li><li><span>Revisar y enviar</span></li></ol>
+<form id="wizard" method="post" action="{{ url_for('registrar') }}" enctype="multipart/form-data">
+<section class="step" aria-labelledby="p1"><h2 id="p1">¿Quién hace el trámite?</h2>
+<div class="field"><label for="nombre">Nombres y apellidos</label><input id="nombre" name="nombre" autocomplete="name" required></div>
+<div class="field"><label for="dni">DNI</label><input id="dni" name="dni" inputmode="numeric" autocomplete="off" pattern="[0-9]{8}" maxlength="8" required title="Escribe los 8 números de tu DNI"><p class="hint">8 números. Lo guardamos cifrado y lo necesitarás para consultar tu trámite.</p></div>
+<div class="row2"><div class="field"><label for="email">Correo <small>(opcional)</small></label><input id="email" name="email" type="email" autocomplete="email"></div>
+<div class="field"><label for="telefono">Celular <small>(opcional)</small></label><input id="telefono" name="telefono" type="tel" inputmode="tel" autocomplete="tel"></div></div>
+<p class="hint">Si dejas tu correo o celular, te avisamos por correo, SMS y WhatsApp. Si no, verás los avisos en este portal.</p>
+<div class="actions"><button class="btn" type="button" data-next>Continuar</button></div></section>
+
+<section class="step" aria-labelledby="p2"><h2 id="p2">¿Qué trámite necesitas?</h2>
+<div class="field"><label for="tipo">Trámite</label><select id="tipo" name="tipo" required><option value="">Elige un trámite</option>{% for t in tipos %}<option value="{{ t }}">{{ t|tipo }}</option>{% endfor %}</select></div>
+<div class="field"><span class="label">Documentos</span>
+<label class="dropzone" data-dropzone><input type="file" name="docs" multiple accept=".txt,.png,.jpg,.jpeg,.tif,.tiff,.bmp"><strong>Arrastra tus archivos aquí o toca para elegirlos</strong><span>Archivos de texto o fotos de los documentos</span></label>
+<ul class="filelist" aria-live="polite"></ul>
+<details><summary>¿No tienes archivos? Pega el texto del documento</summary><div class="field" style="margin-top:10px"><textarea name="texto_manual" rows="5" aria-label="Texto de los documentos"></textarea><p class="hint">Si pegas varios documentos, sepáralos con una línea en blanco.</p></div></details></div>
+<div class="actions"><button class="btn ghost" type="button" data-back>Atrás</button><button class="btn" type="button" data-next>Continuar</button></div></section>
+
+<section class="step" aria-labelledby="p3"><h2 id="p3">Revisa y envía</h2>
+<dl class="resumen"><dt>Nombre</dt><dd id="r-nombre"></dd><dt>DNI</dt><dd id="r-dni"></dd><dt>Trámite</dt><dd id="r-tipo"></dd><dt>Documentos</dt><dd id="r-docs"></dd></dl>
+<p class="aviso" id="aviso-docs" hidden>Parece que faltan documentos. Puedes enviar igual: tu trámite quedará observado hasta que los presentes.</p>
+<label class="check"><input type="checkbox" name="consentimiento" required><span>Autorizo que la municipalidad use mis datos personales para atender este trámite, conforme a la Ley N.º 29733.</span></label>
+<div class="actions"><button class="btn ghost" type="button" data-back>Atrás</button><button class="btn" type="submit">Registrar trámite</button></div></section>
+</form></div></div>
+
+<aside><div class="ticket" style="--notch:84px"><div class="ticket-head"><small>Lo que necesitas</small><h2 id="tk-nombre">Elige un trámite</h2></div>
+<div class="ticket-body"><dl><dt>Plazo de referencia</dt><dd id="tk-plazo">—</dd></dl>
+<h4>Documentos que debes presentar</h4><ul class="checklist" id="tk-docs"><li class="vacio">Elige un trámite para ver qué documentos debes presentar.</li></ul></div></div>
+<div class="panel" style="margin-top:16px"><h3>¿Ya registraste un trámite?</h3>
+<form method="post" action="{{ url_for('consulta') }}"><div class="field"><label for="c-codigo">Código</label><input id="c-codigo" name="codigo" placeholder="YAU-5F2524" autocapitalize="characters" required></div>
+<div class="field"><label for="c-dni">DNI</label><input id="c-dni" name="dni" inputmode="numeric" maxlength="8" required></div><button class="btn ghost" type="submit">Consultar estado</button></form></div></aside>
+</div>
+<script id="tipos-data" type="application/json">{{ tipos_js|tojson }}</script>
+{% endblock %}

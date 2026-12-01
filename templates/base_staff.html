@@ -1,0 +1,10 @@
+<!doctype html><html lang="es"><head>{% include '_head.html' %}<title>{% block title %}Panel{% endblock %} · Personal municipal</title></head>
+<body class="staff"><a class="skip" href="#contenido">Saltar al contenido</a>
+<aside class="rail"><a class="brand" href="{{ url_for('panel') }}">{% include '_emblema.html' %}<div><b>Yau</b><span>Personal municipal</span></div></a>
+<nav aria-label="Principal" style="display:contents">
+<a class="item" href="{{ url_for('panel') }}" {% if request.endpoint == 'panel' %}aria-current="page"{% endif %}>Cola de trámites</a>
+<a class="item" href="{{ url_for('cv') }}" {% if request.endpoint == 'cv' %}aria-current="page"{% endif %}>Currículos</a>
+<a class="item" href="{{ url_for('metricas') }}" {% if request.endpoint == 'metricas' %}aria-current="page"{% endif %}>Indicadores</a></nav>
+<div class="who">Sesión: <b>{{ session.personal }}</b><br><a href="{{ url_for('logout') }}">Cerrar sesión</a></div></aside>
+<main id="contenido" class="content">{% block body %}{% endblock %}</main>
+{% include '_toasts.html' %}<script src="{{ url_for('static', filename='app.js') }}"></script></body></html>

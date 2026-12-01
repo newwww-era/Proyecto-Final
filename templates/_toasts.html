@@ -1,0 +1,3 @@
+<div class="toasts" role="status" aria-live="polite">
+{% for c, t in get_flashed_messages(with_categories=true) %}<div class="toast {{ c }}"><span>{{ t }}</span><button type="button" aria-label="Cerrar aviso">×</button></div>{% endfor %}
+</div>

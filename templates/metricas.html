@@ -1,0 +1,14 @@
+{% extends 'base_staff.html' %}{% block title %}Indicadores{% endblock %}
+{% block body %}
+<div class="head"><div><h1 style="font-size:2rem">Indicadores</h1><p>Cómo va la atención y qué tan bien funcionan los modelos.</p></div></div>
+<div class="kpis"><div><b>{{ kpi.total }}</b><span>Trámites registrados</span></div><div><b>{{ kpi.abiertos }}</b><span>Abiertos</span></div><div><b>{{ kpi.observados_pct }}%</b><span>Observados alguna vez</span></div>
+<div><b>{{ kpi.dias_prom_cierre }}</b><span>Días promedio hasta cerrar</span></div><div><b>{{ kpi.csat if kpi.csat else '—' }}</b><span>Satisfacción (de 5)</span></div><div><b>{{ kpi.notificaciones }}</b><span>Avisos enviados</span></div></div>
+<div class="cols">
+<div class="panel"><h2>Trámites por estado</h2>{% if kpi.total %}<div class="stack" role="img" aria-label="Distribución por estado">{% for e, n in por_estado %}<i class="s{{ loop.index0 }}" style="width:{{ n / kpi.total * 100 }}%" title="{{ e|estado }}: {{ n }}"></i>{% endfor %}</div>
+<div class="legend">{% for e, n in por_estado %}<span><i class="s{{ loop.index0 }}"></i>{{ e|estado }}: <b>{{ n }}</b></span>{% endfor %}</div>{% else %}<p class="muted">Aún no hay trámites registrados.</p>{% endif %}</div>
+<div class="panel"><h2>Trámites por tipo</h2><div class="bars">{% for t, n in por_tipo %}<div class="bar"><span>{{ t|tipo }}</span><div class="meter"><i style="width:{{ n / por_tipo[0][1] * 100 }}%"></i></div><b>{{ n }}</b></div>{% else %}<p class="muted">Aún no hay trámites registrados.</p>{% endfor %}</div></div></div>
+<div class="panel" style="margin-top:16px"><h2>Calidad de los modelos</h2><p class="muted">Se calcularon con datos de prueba. Con el historial real de la municipalidad estos valores cambiarán.</p>
+<div class="cols" style="margin-top:0">
+{% for grupo, m in modelos.items() %}<div><h3>{{ grupos[grupo] }}</h3><div class="bars">
+{% for k, v in m.items() %}{% set e = etiquetas[k] %}<div class="bar"><span>{{ e[0] }}</span>{% if e[2] %}<div class="meter"><i style="width:{{ (v*100)|round|int }}%"></i></div><b>{{ (v*100)|round|int }}%</b>{% else %}<span></span><b>{{ v }}{{ ' días' if 'dias' in k else '' }}</b>{% endif %}<small>{{ e[1] }}</small></div>{% endfor %}</div></div>{% endfor %}</div></div>
+{% endblock %}

@@ -1,0 +1,12 @@
+<!doctype html><html lang="es"><head>{% include '_head.html' %}<title>{% block title %}Trámites en línea{% endblock %} · Municipalidad Provincial de Yau</title></head>
+<body><a class="skip" href="#contenido">Saltar al contenido</a>
+<header class="topbar"><div class="topbar-in">
+<a class="brand" href="{{ url_for('index') }}">{% include '_emblema.html' %}<div><b>Municipalidad Provincial de Yau</b><span>Trámites en línea</span></div></a>
+<nav class="nav" aria-label="Principal">
+<a href="{{ url_for('index') }}" {% if request.endpoint == 'index' %}aria-current="page"{% endif %}>Registrar trámite</a>
+<a href="{{ url_for('consulta') }}" {% if request.endpoint == 'consulta' %}aria-current="page"{% endif %}>Consultar estado</a>
+<a class="sutil" href="{{ url_for('panel') if session.personal else url_for('login') }}">{{ 'Ir al panel' if session.personal else 'Personal municipal' }}</a>
+</nav></div></header>
+<main id="contenido" class="page">{% block body %}{% endblock %}</main>
+<footer class="footer"><div>Tus datos personales se usan solo para atender este trámite, conforme a la Ley N.º 29733. Puedes consultar su estado en cualquier momento con tu código y DNI.</div></footer>
+{% include '_toasts.html' %}<script src="{{ url_for('static', filename='app.js') }}"></script></body></html>

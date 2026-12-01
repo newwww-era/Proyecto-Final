@@ -1,0 +1,9 @@
+{% extends 'base_public.html' %}{% block title %}Ingreso del personal{% endblock %}
+{% block body %}
+<div style="max-width:440px;margin:24px auto 0"><h1 style="font-size:2rem">Ingreso del personal</h1><p class="muted">Solo para personal autorizado de la municipalidad.</p>
+<div class="panel"><form method="post">
+<div class="field"><label for="usuario">Usuario</label><input id="usuario" name="usuario" autocomplete="username" required autofocus></div>
+<div class="field"><label for="clave">Clave</label><input id="clave" name="clave" type="password" autocomplete="current-password" required>
+<p class="hint"><button type="button" class="btn-link" data-toggle-pass="clave">Mostrar</button></p></div>
+<button class="btn" type="submit" style="width:100%">Ingresar</button></form></div></div>
+{% endblock %}

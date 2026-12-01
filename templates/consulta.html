@@ -1,0 +1,31 @@
+{% extends 'base_public.html' %}{% block title %}{{ 'Trámite ' ~ t.codigo if t else 'Consultar estado' }}{% endblock %}
+{% block body %}
+{% if not t %}
+<section class="intro"><h1>Consulta cómo va tu trámite</h1><p>Escribe el código que recibiste al registrarlo (por ejemplo, YAU-5F2524) y tu DNI.</p></section>
+<div class="panel" style="max-width:520px"><form method="post">
+<div class="field"><label for="codigo">Código del trámite</label><input id="codigo" name="codigo" value="{{ codigo }}" placeholder="YAU-5F2524" autocapitalize="characters" required></div>
+<div class="field"><label for="dni">DNI</label><input id="dni" name="dni" value="{{ dni }}" inputmode="numeric" maxlength="8" required></div>
+<button class="btn" type="submit">Ver estado</button></form></div>
+{% else %}
+<div class="ticket" style="--notch:128px"><div class="ticket-head" style="display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;align-items:flex-start">
+<div><small>Código de trámite</small><div class="ticket-code">{{ t.codigo }}</div><small>{{ t.tipo|tipo }} · registrado el {{ t.created_at[:10] }}</small></div>
+<div style="text-align:right"><span class="pill s-{{ t.estado|replace(' ','-') }}">{{ t.estado|estado }}</span>
+{% if t.dias_estimados and t.estado != 'Listo para recojo' %}<div class="muted" style="margin-top:8px">Tiempo estimado: <b>{{ t.dias_estimados }} días</b></div>{% endif %}</div></div>
+<div class="ticket-body"><ol class="track" aria-label="Avance del trámite">
+{% for e in flujo %}<li class="{{ 'done' if loop.index0 < paso else ('now' if loop.index0 == paso else '') }}">{{ e|estado }}</li>{% endfor %}</ol>
+{% if t.estado == 'Observado' %}<div class="banner" role="alert"><div><b>Tu trámite tiene observaciones</b><p>{{ observacion }}</p></div></div>{% endif %}
+{% if t.estado == 'Listo para recojo' %}<div class="banner" style="background:var(--ok-t);color:var(--ok)"><div><b>Tu trámite está listo</b><p>Puedes recogerlo en la municipalidad con tu DNI.</p></div></div>{% endif %}
+<div class="actions no-print"><button class="btn ghost small" type="button" data-copy="{{ t.codigo }}">Copiar código</button><button class="btn ghost small" type="button" onclick="window.print()">Imprimir constancia</button></div></div></div>
+
+<div class="cols"><div class="panel"><h3>Documentos</h3>
+<ul class="checklist">{% for r in requeridos %}<li class="{{ 'ok' if r.ok else 'falta' }}"><span class="ico">{{ '✓' if r.ok else '!' }}</span><span><b>{{ r.nombre }}</b><br><small>{{ 'Presentado' if r.ok else 'Falta presentar' }}</small></span></li>{% endfor %}</ul>
+{% if docs %}<details><summary>Archivos que subiste</summary><ul class="checklist">{% for d in docs %}<li><span class="ico">·</span><span>{{ d.nombre }}<br><small>{{ 'Reconocido como ' ~ doc_nombres[d.clase] if d.clase in doc_nombres else 'No se pudo reconocer' }}</small></span></li>{% endfor %}</ul></details>{% endif %}</div>
+<div class="panel"><h3>Historial</h3><ol class="timeline">{% for h in hist|reverse %}<li><b>{{ h.estado|estado }}</b><small>{{ h.fecha }}</small>{% if h.detalle %}<span class="muted">{{ h.detalle }}</span>{% endif %}</li>{% endfor %}</ol></div></div>
+<div class="panel" style="margin-top:16px"><h3>Avisos que te enviamos</h3>{% for n in notifs %}<p style="margin-bottom:10px"><small>{{ n.fecha }}</small><br>{{ n.mensaje }}</p>{% else %}<p class="muted">Aún no tienes avisos.</p>{% endfor %}</div>
+
+{% if t.estado == 'Listo para recojo' %}<div class="panel no-print" style="margin-top:16px"><h3>¿Cómo fue tu atención?</h3>
+<form method="post" action="{{ url_for('feedback') }}"><input type="hidden" name="codigo" value="{{ t.codigo }}"><input type="hidden" name="dni" value="{{ dni }}">
+<div class="field"><span class="label">Tu opinión</span><div class="seg" role="radiogroup">{% for n, txt in [(1,'1 · Muy mala'),(2,'2 · Mala'),(3,'3 · Regular'),(4,'4 · Buena'),(5,'5 · Excelente')] %}<label><input type="radio" name="puntaje" value="{{ n }}" {{ 'checked' if n == 5 }}><span>{{ txt }}</span></label>{% endfor %}</div></div>
+<div class="field"><label for="comentario">¿Quieres contarnos algo más? <small>(opcional)</small></label><textarea id="comentario" name="comentario" rows="3"></textarea></div>
+<button class="btn" type="submit">Enviar opinión</button></form></div>{% endif %}
+{% endif %}{% endblock %}
